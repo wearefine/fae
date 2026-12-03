@@ -38,26 +38,39 @@ feature 'slug' do
     end
   end
 
-  # TODO: this test started failing and I have no idea why
-  # http://i.imgur.com/x0ml8.png
-  # context "when there's a nested slugger" do
-  #   scenario 'should allow adding slugs to nested items', js: true do
-  #     release = FactoryBot.create(:release, name: 'something else', slug: 'release-name-slug')
+  context "when there's a nested slugger" do
+    scenario 'should slug the nested form independently of the parent form', js: true do
+      release = FactoryBot.create(:release, name: 'Parent Release')
 
-  #     admin_login
-  #     visit edit_admin_release_path(release)
+      admin_login
+      visit edit_admin_release_path(release)
 
-  #     click_link 'Add Aroma'
+      click_link 'Add Aroma'
+      expect(page).to have_css('#aroma_slug')
 
-  #     within(:css, 'form#new_aroma') do
-  #       fill_in 'release_name', with: 'My Brand New Smell!'
-  #       expect(page.find('form#new_aroma .slug').value).to eq('my-brand-new-smell')
-  #       click_button('Create Aroma')
-  #     end
+      fill_in 'aroma_name', with: 'My Brand New Smell!'
+      expect(find('#aroma_slug').value).to eq('my-brand-new-smell')
+      expect(find('#release_slug').value).to eq('')
 
-  #   end
-  # end
+      fill_in 'release_name', with: 'Updated Release'
+      expect(find('#release_slug').value).to eq('updated-release')
+      expect(find('#aroma_slug').value).to eq('my-brand-new-smell')
+    end
 
+    scenario 'should slug the nested form when the parent already has a slug', js: true do
+      release = FactoryBot.create(:release, name: 'Parent Release', slug: 'parent-release')
+
+      admin_login
+      visit edit_admin_release_path(release)
+
+      click_link 'Add Aroma'
+      expect(page).to have_css('#aroma_slug')
+
+      fill_in 'aroma_name', with: 'Lavender Haze'
+      expect(find('#aroma_slug').value).to eq('lavender-haze')
+      expect(find('#release_slug').value).to eq('parent-release')
+    end
+  end
 
   context "when the slug has accented characters" do
     scenario 'should slug the slugger', js: true do

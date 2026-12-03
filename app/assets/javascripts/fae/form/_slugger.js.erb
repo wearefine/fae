@@ -13,36 +13,57 @@ Fae.form.slugger = {
   },
 
   /**
-   * Attach listeners to inputs and update slug fields with original safe values from the original inputs
+   * Attach listeners to inputs and update slug fields with original safe values from the original inputs.
+   * Each form (or nested form container) is handled independently so nested forms don't bleed into their parent.
+   * Safe to call repeatedly (e.g. after a nested form is loaded via AJAX); listeners are namespaced and rebound.
    */
   addListener: function() {
     var _this = this;
+    var scopes = [];
 
     $('.slug').each(function() {
-      var $form = $(this).closest('form, .js-nested-form-container');
-      var $sluggers = $form.find('.slugger');
-      var $slug = $form.find('.slug');
-      var $select_slugger = $('.select.slugger');
+      var scope = $(this).closest('form, .js-nested-form-container')[0];
 
-      if ($slug.val() !== '') {
-        $sluggers.removeClass('slugger');
-
-      } else {
-        // If it's a text field, listen for type input
-        $sluggers.keyup(function(){
-          var text = _this._digestSlug( $sluggers );
-          $slug.val( text );
-        });
-
-        // If it's a select field, listen for the change
-        if ($select_slugger.length) {
-          $select_slugger.change(function(){
-            var text = _this._digestSlug( $sluggers );
-            $slug.val( text );
-          });
-
-        };
+      if (scope && scopes.indexOf(scope) === -1) {
+        scopes.push(scope);
       }
+    });
+
+    $.each(scopes, function(i, scope) {
+      var $scope = $(scope);
+      var $sluggers = _this._findInScope($scope, '.slugger');
+      var $slugs = _this._findInScope($scope, '.slug');
+      var $emptySlugs = $slugs.filter(function() {
+        return $(this).val() === '';
+      });
+
+      $sluggers.off('.slugger');
+
+      if (!$emptySlugs.length) {
+        $sluggers.removeClass('slugger');
+        return;
+      }
+
+      var updateSlug = function() {
+        $emptySlugs.val( _this._digestSlug( $sluggers ) );
+      };
+
+      // Text fields update on typing, selects update on change
+      $sluggers.filter(':not(select)').on('keyup.slugger', updateSlug);
+      $sluggers.filter('select').on('change.slugger', updateSlug);
+    });
+  },
+
+  /**
+   * Find elements within a form/nested form container, excluding those that belong to a nested form inside it
+   * @access protected
+   * @param {jQuery} $scope - form or .js-nested-form-container
+   * @param {String} selector
+   * @return {jQuery}
+   */
+  _findInScope: function($scope, selector) {
+    return $scope.find(selector).filter(function() {
+      return $(this).closest('form, .js-nested-form-container')[0] === $scope[0];
     });
   },
 
