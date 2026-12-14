@@ -137,7 +137,7 @@ Fae.deploy = {
     $.each(deploys, function(i, deploy) {
       $tbody.append(
         $('<tr>').append([
-          $('<td>').text(deploy.commit_ref !== null ? 'FINE dev update' : deploy.title),
+          $('<td>').text(_this.deployTitle(deploy)),
           $('<td>').text(moment(deploy.updated_at).format('MM/DD/YYYY h:mm a')),
           $('<td>').text(_this.deployDuration(deploy)),
           $('<td>').text(_this.deployEnvironment(deploy)),
@@ -145,6 +145,16 @@ Fae.deploy = {
         ])
       );
     });
+  },
+
+  // Build hook deploys now carry a commit_ref (the branch HEAD), so it can't be
+  // used to spot code pushes anymore. Only code pushes have a committer; hook
+  // deploys' title is the trigger_title sent with the hook.
+  deployTitle: function(deploy) {
+    if (deploy.committer) {
+      return 'FINE dev update';
+    }
+    return deploy.title;
   },
 
   stateChecks: function(data) {
