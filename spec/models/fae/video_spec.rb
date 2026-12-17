@@ -59,6 +59,19 @@ describe Fae::Video do
       expect(uploads_api).to receive(:create_direct_upload) do |request|
         expect(request.cors_origin).to eq('http://example.com')
         expect(request.new_asset_settings.passthrough).to eq("source-#{Rails.env}^orphaned-#{Rails.env}^")
+        expect(request.new_asset_settings.max_resolution_tier).to eq('1440p')
+        double(data: double(id: 'upload123', url: 'https://upload.example'))
+      end
+
+      Fae::Video.create_mux_upload('http://example.com')
+    end
+
+    it 'should use the configured max resolution tier' do
+      allow(Fae).to receive(:mux_max_resolution_tier).and_return('2160p')
+      uploads_api = instance_double(MuxRuby::DirectUploadsApi)
+      allow(MuxRuby::DirectUploadsApi).to receive(:new).and_return(uploads_api)
+      expect(uploads_api).to receive(:create_direct_upload) do |request|
+        expect(request.new_asset_settings.max_resolution_tier).to eq('2160p')
         double(data: double(id: 'upload123', url: 'https://upload.example'))
       end
 
