@@ -92,4 +92,8 @@ Fae.setup do |config|
   # Mux Data environment key for your site's players (pass as mux-player's env-key).
   # Defaults to ENV['MUX_DATA_ENV_KEY'].
   # config.mux_data_env_key = ENV['MUX_DATA_ENV_KEY']
+  #
+  # Highest resolution Mux encodes and serves new videos at: '1080p', '1440p' or '2160p'.
+  # Higher tiers cost more. Existing videos keep the tier they were created with. Defaults to '1440p'.
+  # config.mux_max_resolution_tier = '1440p'
 end

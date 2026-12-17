@@ -74,6 +74,14 @@ Fae.setup do |config|
 end
 ```
 
+`config.mux_max_resolution_tier` sets the highest resolution Mux encodes and serves new videos at: `'1080p'`, `'1440p'` (the default) or `'2160p'`. Higher tiers cost more. Mux fixes the tier when an asset is created, so changing it only affects videos uploaded or cloned afterward. Set it to `nil` to use Mux's own default of 1080p.
+
+```ruby
+Fae.setup do |config|
+  config.mux_max_resolution_tier = '2160p'
+end
+```
+
 ### 4. Add the webhook
 
 In the Mux dashboard, go to **Settings → Webhooks**, choose the same environment as your access token, and add a webhook pointing at:

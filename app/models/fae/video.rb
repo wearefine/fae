@@ -68,6 +68,7 @@ module Fae
         cors_origin: cors_origin,
         new_asset_settings: MuxRuby::CreateAssetRequest.new(
           playback_policies: [MuxRuby::PlaybackPolicy::PUBLIC],
+          max_resolution_tier: Fae.mux_max_resolution_tier.presence,
           passthrough: mux_marker('source') + mux_marker('orphaned')
         )
       )
@@ -172,6 +173,7 @@ module Fae
         MuxRuby::CreateAssetRequest.new(
           inputs: [MuxRuby::InputSettings.new(url: "mux://assets/#{asset_id}")],
           playback_policies: [MuxRuby::PlaybackPolicy::PUBLIC],
+          max_resolution_tier: Fae.mux_max_resolution_tier.presence,
           passthrough: self.class.mux_marker('source')
         )
       ).data

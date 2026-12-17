@@ -4,7 +4,7 @@ require_relative 'validation_helper_collection'
 
 module Fae
   # configurable defaults
-  mattr_accessor :devise_secret_key, :devise_mailer_sender, :dashboard_exclusions, :max_image_upload_size, :max_file_upload_size, :languages, :recreate_versions, :validation_helpers, :track_changes, :tracker_history_length, :slug_separator, :disabled_environments, :per_page, :use_cache, :use_form_manager, :netlify, :open_ai_api_key, :open_ai_describe_image_prompt, :open_ai_model, :mux_environment, :mux_data_env_key
+  mattr_accessor :devise_secret_key, :devise_mailer_sender, :dashboard_exclusions, :max_image_upload_size, :max_file_upload_size, :languages, :recreate_versions, :validation_helpers, :track_changes, :tracker_history_length, :slug_separator, :disabled_environments, :per_page, :use_cache, :use_form_manager, :netlify, :open_ai_api_key, :open_ai_describe_image_prompt, :open_ai_model, :mux_environment, :mux_data_env_key, :mux_max_resolution_tier
 
   self.devise_secret_key      = ''
   self.devise_mailer_sender   = 'change-me@example.com'
@@ -29,6 +29,8 @@ module Fae
   self.mux_environment        = ENV['MUX_ENVIRONMENT']
   # Mux Data env key for host app players, so each deployment reports to its own environment.
   self.mux_data_env_key       = ENV['MUX_DATA_ENV_KEY']
+  # Highest resolution Mux encodes and serves new assets at: '1080p', '1440p' or '2160p'. Mux's own default is 1080p.
+  self.mux_max_resolution_tier = '1440p'
 
   # this function maps the vars from your app into your engine
   def self.setup(&block)

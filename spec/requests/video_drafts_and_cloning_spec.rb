@@ -123,6 +123,7 @@ describe 'cloning videos' do
       expect(request.inputs.map(&:url)).to eq(['mux://assets/asset1'])
       expect(request.playback_policies).to eq([MuxRuby::PlaybackPolicy::PUBLIC])
       expect(request.passthrough).to eq(Fae::Video.mux_marker('source'))
+      expect(request.max_resolution_tier).to eq('1440p')
       double(data: new_asset)
     end
 
